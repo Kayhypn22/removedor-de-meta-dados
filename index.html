@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>meta_edit — editor de metadados</title>
+<meta name="description" content="Edite os metadados de qualquer arquivo no navegador. Grátis, sem upload para servidor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:oklch(0.13 0.01 150);--fg:oklch(0.88 0.2 145);--card:oklch(0.17 0.015 150);--pr:oklch(0.86 0.24 145);--prf:oklch(0.13 0.01 150);--mut:oklch(0.6 0.08 145);--sec:oklch(0.22 0.03 150);--ac:oklch(0.82 0.16 85);--bad:oklch(0.65 0.22 27);--bd:oklch(0.86 0.24 145 / 25%);--glow:0 0 40px oklch(0.86 0.24 145 / 30%);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;min-height:100vh;background-image:repeating-linear-gradient(0deg,oklch(0.86 0.24 145 / 4%) 0 1px,transparent 1px 3px)}
+.w{max-width:1100px;margin:0 auto;padding:18px}
+h1{font:700 clamp(40px,9vw,84px)/1 "Space Grotesk",system-ui,sans-serif;margin:18px 0 8px;text-shadow:0 0 18px oklch(0.86 0.24 145 / 55%)}
+.mut{color:var(--mut)}.bad{color:var(--bad)}.ac{color:var(--ac)}
+.cur{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.ty{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;max-width:100%;width:0;animation:ty 1.6s steps(41) forwards}@keyframes ty{to{width:41ch}}
+.bar{height:8px;max-width:360px;border:1px solid var(--bd);margin:12px 0}.bar i{display:block;height:100%;background:var(--pr);width:0;animation:fl 2s steps(20) forwards}@keyframes fl{to{width:100%}}
+.drop{display:block;border:2px dashed var(--pr);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--card);transition:.2s}
+.drop:hover,.drop.on{box-shadow:var(--glow);background:var(--sec)}
+.drop input{display:none}
+.g{display:grid;grid-template-columns:290px 1fr;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-width:0}
+.it{display:block;width:100%;text-align:left;background:none;color:var(--fg);border:1px solid transparent;border-radius:8px;padding:10px;font:inherit;cursor:pointer;word-break:break-all;min-height:44px}
+.it:hover{background:var(--sec)}.it.on{border-color:var(--pr);background:var(--sec)}.it small{color:var(--mut)}
+.row{display:grid;grid-template-columns:150px 1fr auto;gap:8px;margin:8px 0;align-items:center}
+@media(max-width:560px){.row{grid-template-columns:1fr auto}.row>:first-child{grid-column:1/-1}}
+input[type=text]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:10px;font:16px "JetBrains Mono",ui-monospace,monospace;min-height:44px}
+input[type=text]:focus{outline:2px solid var(--pr)}
+.btn{background:var(--pr);color:var(--prf);border:0;border-radius:6px;padding:11px 16px;font:700 14px "JetBrains Mono",ui-monospace,monospace;cursor:pointer;min-height:44px;box-shadow:var(--glow)}
+.btn.o{background:none;color:var(--fg);border:1px solid var(--bd);box-shadow:none}
+.btn.x{background:none;color:var(--bad);border:1px solid var(--bd);box-shadow:none;padding:8px 12px}
+.btn:hover{filter:brightness(1.15)}
+.ck{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--pr)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#log{margin-top:16px;font-size:12px;color:var(--mut);max-height:150px;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer;min-height:32px}.chip:hover{background:var(--sec)}details{margin-top:14px}summary{cursor:pointer;min-height:32px}
+.grp{color:var(--ac);margin:16px 0 4px;border-bottom:1px solid var(--bd);padding-bottom:4px}.del{opacity:.45}.del .vv{text-decoration:line-through}.vv{word-break:break-all;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <p class="mut"><span class="ty">C:\&gt; meta --editar tudo --exportar gratis</span><span class="cur">█</span></p>
+  <div class="bar"><i></i></div>
+  <h1>meta_edit<span class="cur">_</span></h1>
+  <p class="mut">Veja, edite e remova metadados de qualquer arquivo. Tudo roda no seu aparelho: nada é enviado a servidor, sem cadastro, sem limite.</p>
+
+  <label class="drop" id="dz">
+    <input type="file" id="fi" multiple>
+    <b>$ arraste os arquivos aqui ou toque para escolher</b><br>
+    <span class="mut">fotos, PDF, Word, Excel, PowerPoint, vídeo, áudio, qualquer coisa</span>
+  </label>
+
+  <div class="g">
+    <div class="card"><b>&gt; arquivos</b><div id="list"><p class="mut">nenhum arquivo ainda_</p></div>
+      <div class="acts"><button class="btn" id="all" hidden>exportar tudo (.zip)</button></div>
+    </div>
+    <div class="card" id="ed" hidden></div>
+  </div>
+
+  <p class="mut" style="margin-top:20px;font-size:12px">
+    Edição embutida: JPEG (EXIF), PNG (texto), PDF, DOCX/XLSX/PPTX. Outros tipos (vídeo, áudio, ZIP etc.) saem em um .zip com o arquivo renomeado + <code>.meta.json</code> com os campos que você definir. Campos novos: se o formato tem campo equivalente (autor, título, copyright, data...), vão para dentro do arquivo; os demais (hash, permissões, NTFS etc.) vão num .meta.json dentro de um .zip, porque o navegador não altera isso no sistema. A limpeza de IA remove metadados (C2PA, XMP, prompt, EXIF); marcas d’água invisíveis dentro dos pixels não são removidas. A data “modificado” do sistema não pode ser regravada pelo navegador.
+  </p>
+  <div id="log"></div>
+</div>
+
+<script>
+function ld(u){return new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=()=>r(1);s.onerror=()=>r(0);document.head.append(s)})}
+const LIBS=[['jszip/3.10.1/jszip.min.js','jszip@3.10.1/dist/jszip.min.js'],['pdf-lib/1.17.1/pdf-lib.min.js','pdf-lib@1.17.1/dist/pdf-lib.min.js'],['piexifjs/1.0.6/piexif.min.js','piexifjs@1.0.6/piexif.js']];
+const ready=(async()=>{for(const[a,b]of LIBS){if(!await ld('https://cdnjs.cloudflare.com/ajax/libs/'+a))await ld('https://cdn.jsdelivr.net/npm/'+b)}})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const L=[];let cur=-1;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const log=m=>{const d=E('div',null,'$ '+m);const l=$('#log');l.prepend(d);while(l.children.length>30)l.lastChild.remove()};
+const kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const unesc=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const rd=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const lat=u=>new TextDecoder('latin1').decode(u);
+const T=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+const crc=u=>{let c=-1;for(const b of u)c=T[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
+const mk=(t,d)=>{const o=new Uint8Array(12+d.length),v=new DataView(o.buffer);v.setUint32(0,d.length);o.set(enc.encode(t),4);o.set(d,8);v.setUint32(8+d.length,crc(o.subarray(4,8+d.length)));return o};
+
+const JK=[['Descrição',270],['Autor',315],['Copyright',33432],['Software',305],['Data (AAAA:MM:DD HH:MM:SS)',306],['Marca da câmera',271],['Modelo da câmera',272]];
+const PK=[['Título','Title'],['Autor','Author'],['Assunto','Subject'],['Palavras-chave (vírgulas)','Keywords'],['Criador','Creator'],['Produtor','Producer']];
+const OK=[['Título','dc:title'],['Assunto','dc:subject'],['Autor','dc:creator'],['Palavras-chave','cp:keywords'],['Descrição','dc:description'],['Último editor','cp:lastModifiedBy'],['Categoria','cp:category'],['Criado (ISO)','dcterms:created'],['Modificado (ISO)','dcterms:modified']];
+const KL={img:'IMAGEM·limpeza',jpg:'JPEG·EXIF',png:'PNG·texto',pdf:'PDF·info',ooxml:'OFFICE·core',other:'ARQUIVO·sidecar'};
+const kindOf=f=>{const n=f.name.toLowerCase();return /\.jpe?g$/.test(n)?'jpg':/\.png$/.test(n)?'png':/\.pdf$/.test(n)?'pdf':/\.(docx|xlsx|pptx)$/.test(n)?'ooxml':/\.(webp|gif|bmp|avif)$/.test(n)?'img':'other'};
+
+function pngRead(u){
+  const v=new DataView(u.buffer,u.byteOffset);if(v.getUint32(0)!==0x89504e47)throw Error('PNG inválido');
+  let p=8;const keep=[],txt=[];
+  while(p<u.length){
+    const l=v.getUint32(p),t=lat(u.subarray(p+4,p+8)),d=u.subarray(p+8,p+8+l);
+    if(t==='tEXt'){const i=d.indexOf(0);txt.push([lat(d.subarray(0,i)),lat(d.subarray(i+1))])}
+    else if(t==='iTXt'&&d[d.indexOf(0)+1]===0){const i=d.indexOf(0),a=d.indexOf(0,i+3),b=d.indexOf(0,a+1);txt.push([dec.decode(d.subarray(0,i)),dec.decode(d.subarray(b+1))])}
+    else keep.push([t,d]);
+    p+=12+l;
+  }
+  return{keep,txt};
+}
+
+async function scan(f){
+  const t=lat(new Uint8Array(await f.slice(0,1500000).arrayBuffer()));
+  const R=[[/c2pa|jumbf|caBX/i,'C2PA (credenciais de conteúdo)'],[/trainedAlgorithmicMedia/,'XMP: mídia gerada por IA'],[/DigitalSourceType/,'XMP: origem digital'],[/Midjourney|DALL.?E|Stable.?Diffusion|Firefly|OpenAI|ChatGPT|Gemini|Imagen|Leonardo|Flux|SynthID|NovelAI|ComfyUI/i,'nome de gerador de IA'],[/parameters\0|Steps: \d+|Negative prompt/,'prompt/parâmetros gravados']];
+  return R.filter(([r])=>r.test(t)).map(x=>x[1]);
+}
+function jpgStrip(u){
+  const o=[u.subarray(0,2)];let p=2;
+  while(p<u.length){
+    if(u[p]!==255){o.push(u.subarray(p));break}
+    const m=u[p+1];
+    if(m===255){p++;continue}
+    if(m===0xDA){o.push(u.subarray(p));break}
+    if(m===1||(m>=0xD0&&m<=0xD8)){o.push(u.subarray(p,p+2));p+=2;continue}
+    const l=(u[p+2]<<8)|u[p+3];
+    const drop=m===0xE1||(m>=0xE3&&m<=0xED)||m===0xFE;
+    if(!drop)o.push(u.subarray(p,p+2+l));
+    p+=2+l;
+  }
+  return cat(...o);
+}
+async function recode(e){
+  const bm=await createImageBitmap(e.f),c=document.createElement('canvas');
+  c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
+  const t=e.kind==='jpg'?'image/jpeg':'image/png';
+  return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('o navegador não conseguiu re-codificar')),t,0.95));
+}
+const nk=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s-]+/g,'_');
+const CAT={
+'Gerais':'nome extensao tipo_mime formato tamanho_bytes nome_original data_criacao data_modificacao data_acesso hash_md5 hash_sha1 hash_sha256 permissoes proprietario grupo atributos versao',
+'Autoria':'autor criador ultimo_modificador empresa organizacao departamento cargo copyright editor colaboradores revisores assinatura_digital certificado_digital publicador software_criacao software_edicao',
+'Datas':'data_publicacao data_digitalizacao data_captura data_exportacao data_impressao data_salvamento data_envio data_recebimento horario fuso_horario timestamp_unix historico_alteracoes',
+'Localização':'latitude longitude altitude coordenadas_gps cidade estado pais endereco direcao_camera velocidade_gps data_gps horario_gps local_captura',
+'Imagem':'fabricante_camera modelo_camera numero_serie_camera fabricante_lente modelo_lente numero_serie_lente abertura velocidade_obturador iso distancia_focal flash balanco_branco orientacao resolucao dimensoes espaco_cores perfil_icc data_fotografia exposicao modo_medicao zoom_digital iptc xmp comentarios descricao palavras_chave tags classificacao miniaturas historico_processamento camadas transparencia',
+'Vídeo':'titulo diretor produtor data_gravacao duracao fps bitrate codec_video codec_audio proporcao_tela hdr perfil_codificacao numero_faixas legendas idioma_faixas capitulos miniatura dispositivo_gravacao transmissao',
+'Áudio':'artista album artista_album compositor genero ano numero_faixa numero_disco frequencia_amostragem profundidade_bits codec canais_audio idioma gravadora capa_album software_codificacao equipamento',
+'Documentos':'assunto gerente categoria numero_paginas numero_palavras numero_caracteres tempo_edicao ultimo_usuario revisoes comentarios_revisao texto_oculto cabecalhos rodapes modelos fontes_incorporadas objetos_incorporados hiperlinks referencias_internas',
+'Planilhas':'numero_planilhas nomes_abas intervalos_utilizados formulas nomes_definidos conexoes_externas fontes_dados tabelas_dinamicas macros links_externos celulas_ocultas linhas_ocultas colunas_ocultas protecao_planilha protecao_pasta_trabalho validacao_dados',
+'PDF':'aplicativo_produtor versao_pdf tamanho_pagina imagens_incorporadas anotacoes formularios campos_preenchiveis assinaturas_digitais certificados senha criptografia marcadores metadados_xmp acessibilidade revisoes_incrementais',
+'Compactados':'data_compactacao metodo_compactacao nivel_compactacao tamanho_original tamanho_compactado taxa_compressao lista_arquivos_internos estrutura_diretorios permissoes_internas crc32 caminhos_originais',
+'Executáveis':'nome_produto nome_interno fabricante desenvolvedor versao_produto versao_arquivo data_compilacao arquitetura dependencias bibliotecas assinatura_authenticode identificador_compilacao informacoes_debug recursos_incorporados manifesto permissoes_solicitadas',
+'Segurança':'autoridade_certificadora hashes_criptograficos permissoes_acesso acl historico_acesso identificacao_origem mark_of_the_web zone_identifier informacoes_quarentena dados_autenticacao informacoes_auditoria',
+'Windows NTFS':'datas_ntfs atributos_ntfs alternate_data_streams identificador_arquivo_ntfs permissoes_ntfs criptografia_efs hard_links soft_links identificadores_volume propriedades_shell classificacoes indexacao',
+'Desenvolvimento':'licenca framework identificador_projeto repositorio url_projeto historico_git branch commit hash_commit source_maps documentacao encoding charset'};
+const MJ={titulo:['0th',270],descricao:['0th',270],autor:['0th',315],criador:['0th',315],copyright:['0th',33432],software_criacao:['0th',305],software_edicao:['0th',305],fabricante_camera:['0th',271],modelo_camera:['0th',272],data_captura:['0th',306],data_fotografia:['0th',306],numero_serie_camera:['Exif',42033],fabricante_lente:['Exif',42035],modelo_lente:['Exif',42036],numero_serie_lente:['Exif',42037],proprietario:['Exif',42032]};
+const MP={titulo:'Title',autor:'Author',assunto:'Subject',palavras_chave:'Keywords',criador:'Creator',aplicativo_produtor:'Producer',software_criacao:'Producer',data_criacao:'CreationDate',data_modificacao:'ModificationDate'};
+const MO={titulo:'dc:title',assunto:'dc:subject',autor:'dc:creator',criador:'dc:creator',palavras_chave:'cp:keywords',descricao:'dc:description',comentarios:'dc:description',ultimo_usuario:'cp:lastModifiedBy',ultimo_modificador:'cp:lastModifiedBy',categoria:'cp:category',data_criacao:'dcterms:created',data_modificacao:'dcterms:modified'};
+const embeds=(kind,k)=>kind==='png'||kind==='pdf'||(kind==='jpg'&&MJ[nk(k)])||(kind==='ooxml'&&MO[nk(k)]);
+{const dl=document.createElement('datalist');dl.id='cat';dl.innerHTML=[...new Set(Object.values(CAT).join(' ').split(' '))].map(k=>'<option value="'+k+'">').join('');document.body.append(dl)}
+const bin=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return s};
+const unbin=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const PD={IHDR:'cabeçalho da imagem',pHYs:'resolução física',gAMA:'gama',cHRM:'cromaticidade',sRGB:'perfil sRGB',iCCP:'perfil de cor ICC',tEXt:'texto',iTXt:'texto UTF-8',zTXt:'texto comprimido',eXIf:'EXIF embutido',tIME:'data da última modificação',caBX:'C2PA (credenciais de conteúdo)',bKGD:'cor de fundo',sBIT:'bits significativos',PLTE:'paleta de cores',IDAT:'dados da imagem',IEND:'fim do arquivo',tRNS:'transparência',acTL:'animação',fcTL:'animação',fdAT:'animação'};
+const LK=['IHDR','PLTE','IDAT','IEND','tRNS','acTL','fcTL','fdAT'];
+function pngChunks(u){const v=new DataView(u.buffer,u.byteOffset);if(v.getUint32(0)!==0x89504e47)throw Error('PNG inválido');let p=8;const c=[];while(p<u.length){const l=v.getUint32(p);c.push({t:lat(u.subarray(p+4,p+8)),d:u.subarray(p+8,p+8+l)});p+=12+l}return c}
+function txtOf(c){const d=c.d,i=d.indexOf(0);if(c.t==='tEXt')return[lat(d.subarray(0,i)),lat(d.subarray(i+1))];if(c.t==='iTXt'&&d[i+1]===0){const a=d.indexOf(0,i+3),b=d.indexOf(0,a+1);return[dec.decode(d.subarray(0,i)),dec.decode(d.subarray(b+1))]}return null}
+function pngEntry(c,i,n){
+  const v=new DataView(c.d.buffer,c.d.byteOffset);let k=c.t+' — '+(PD[c.t]||'desconhecido'),val=c.d.length+' bytes',ed=0;
+  if(c.t==='IHDR')val=v.getUint32(0)+' × '+v.getUint32(4)+' px, '+c.d[8]+' bits, tipo de cor '+c.d[9];
+  else if(c.t==='pHYs')val=v.getUint32(0)+' × '+v.getUint32(4)+' px/m';
+  else if(c.t==='gAMA')val=String(v.getUint32(0)/1e5);
+  else if(c.t==='tIME')val=v.getUint16(0)+'-'+c.d[2]+'-'+c.d[3]+' '+c.d[4]+':'+c.d[5]+':'+c.d[6];
+  else if(c.t==='IDAT')val=n+' bloco(s) de pixels';
+  const x=txtOf(c);if(x){k=c.t+' · '+x[0];val=x[1];ed=1}
+  return{g:'Blocos do PNG',k,v:val,o:val,ed,lock:LK.includes(c.t),ci:i,tk:x?x[0]:''};
+}
+function jpgSegs(u){const r=[];let p=2;while(p<u.length){if(u[p]!==255)break;const m=u[p+1];if(m===255){p++;continue}if(m===0xDA)break;if(m===1||(m>=0xD0&&m<=0xD8)){p+=2;continue}const l=(u[p+2]<<8)|u[p+3];r.push({m,p,l,d:u.subarray(p+4,p+2+l)});p+=2+l}return r}
+function jpgOut(u,drop){const o=[u.subarray(0,2)];let p=2;while(p<u.length){if(u[p]!==255){o.push(u.subarray(p));break}const m=u[p+1];if(m===255){p++;continue}if(m===0xDA){o.push(u.subarray(p));break}if(m===1||(m>=0xD0&&m<=0xD8)){o.push(u.subarray(p,p+2));p+=2;continue}const l=(u[p+2]<<8)|u[p+3];const ex=m===0xE1&&lat(u.subarray(p+4,p+8))==='Exif';if(!ex&&!drop.has(p))o.push(u.subarray(p,p+2+l));p+=2+l}return cat(...o)}
+const base=f=>[{g:'Arquivo',k:'tipo',v:f.type||'desconhecido',ro:1},{g:'Arquivo',k:'tamanho',v:kb(f.size),ro:1},{g:'Arquivo',k:'modificado',v:new Date(f.lastModified).toLocaleString(),ro:1}];
+async function add(f){
+  const e={f,name:f.name,kind:kindOf(f),fields:base(f),recode:false};
+  await ready;
+  try{
+    if(e.kind!=='other'&&e.kind!=='pdf'&&e.kind!=='ooxml')e.ai=await scan(f);
+    if(e.kind==='jpg'||e.kind==='img'){try{const b=await createImageBitmap(f);e.fields.push({g:'Arquivo',k:'dimensões',v:b.width+' × '+b.height+' px',ro:1})}catch(_){}}
+    if(e.kind==='jpg'){
+      const u=new Uint8Array(await f.arrayBuffer());let ex={};
+      try{ex=piexif.load(bin(u))}catch(_){}
+      e.ex=ex;
+      ['0th','Exif','GPS','Interop'].forEach(ifd=>Object.keys(ex[ifd]||{}).forEach(t=>{
+        if([34665,34853,40965].includes(+t))return;
+        const T=(piexif.TAGS[ifd]||{})[t]||{},v=ex[ifd][t],asc=T.type==='Ascii';
+        let s=asc?String(v):typeof v==='string'?'[dados binários, '+v.length+' bytes]':JSON.stringify(v);
+        if(!asc)s=s.slice(0,300);
+        e.fields.push({g:ifd==='GPS'?'Localização (GPS)':'EXIF · '+ifd,k:T.name||'tag '+t,v:s,o:s,ifd,t,ed:asc});
+      }));
+      jpgSegs(u).forEach(s=>{
+        const h=lat(s.d.subarray(0,30));let k=null;
+        if(s.m===0xE1&&h.startsWith('Exif'))return;
+        if(s.m===0xE1)k=h.includes('xap')?'XMP (APP1)':'APP1';
+        else if(s.m===0xE2)k='Perfil de cor ICC (APP2)';
+        else if(s.m===0xEB)k='C2PA / JUMBF (APP11)';
+        else if(s.m===0xED)k='IPTC / Photoshop (APP13)';
+        else if(s.m===0xFE)k='Comentário (COM)';
+        else if(s.m>=0xE3&&s.m<=0xEF&&s.m!==0xEE)k='APP'+(s.m-0xE0);
+        if(k){let pv=s.m===0xE1||s.m===0xFE?' · '+dec.decode(s.d.subarray(0,160)).replace(/[^\x20-\x7e\u00a0-\uffff]/g,' ').trim():'';e.fields.push({g:'Segmentos do JPEG',k,v:s.l+' bytes'+pv,seg:s.p})}
+      });
+    }else if(e.kind==='png'){
+      e.u=new Uint8Array(await f.arrayBuffer());e.ch=pngChunks(e.u);
+      const n=e.ch.filter(c=>c.t==='IDAT').length;let seen=0;
+      e.ch.forEach((c,i)=>{if(c.t==='IDAT'&&seen++)return;e.fields.push(pngEntry(c,i,n))});
+    }else if(e.kind==='pdf'){
+      e.u=await f.arrayBuffer();
+      const d=await PDFLib.PDFDocument.load(e.u,{ignoreEncryption:true,updateMetadata:false});
+      PK.forEach(([k,n])=>e.fields.push({g:'Documento PDF',k,n,v:d['get'+n]()||'',ed:1}));
+      [['Criação (ISO)','CreationDate'],['Modificação (ISO)','ModificationDate']].forEach(([k,n])=>{const x=d['get'+n]();e.fields.push({g:'Documento PDF',k,n,v:x?x.toISOString():'',ed:1,dt:1})});
+    }else if(e.kind==='ooxml'){
+      e.z=await JSZip.loadAsync(f);const c=e.z.file('docProps/core.xml');
+      if(!c)throw Error('sem docProps/core.xml');
+      e.xml=(await c.async('string')).replace(/<[\w:]+\s*\/>/g,'');
+      OK.forEach(([k,t])=>{const m=e.xml.match(new RegExp('<'+t+'[^>]*>([\\s\\S]*?)</'+t+'>'));e.fields.push({g:'Propriedades do documento',k,t,ox:1,v:m?unesc(m[1]):'',ed:1})});
+    }
+    log('lido: '+f.name+' ('+KL[e.kind]+')');
+  }catch(x){e.kind='other';e.fields=base(f);log('sem leitura embutida em '+f.name+': '+x.message)}
+  L.push(e);
+}
+
+async function build(e){
+  if(e.kind==='img'||e.recode)return recode(e);
+  if(e.kind==='jpg'){
+    const u=new Uint8Array(await e.f.arrayBuffer());
+    const drop=new Set(e.fields.filter(x=>x.seg!=null&&x.del).map(x=>x.seg));
+    let bs=bin(jpgOut(u,drop));
+    const m={'0th':{},Exif:{},GPS:{},'1st':{},Interop:{},thumbnail:null};let any=0;
+    e.fields.filter(x=>x.ifd&&!x.del).forEach(x=>{const v=(x.ed&&x.v!==x.o)?x.v:(e.ex[x.ifd]||{})[x.t];if(v===undefined||v==='')return;m[x.ifd][x.t]=v;any=1});
+    e.fields.filter(x=>x.nw&&!x.del&&x.v!==''&&MJ[nk(x.k)]).forEach(x=>{const[i,t]=MJ[nk(x.k)];m[i][t]=x.v;any=1});
+    if(any){let d;try{d=piexif.dump(m)}catch(_){const q={'0th':{},Exif:{},GPS:{},'1st':{},thumbnail:null};e.fields.filter(x=>x.ifd==='0th'&&x.ed&&!x.del).forEach(x=>{q['0th'][x.t]=x.v});d=piexif.dump(q)}bs=piexif.insert(d,bs)}
+    return new Blob([unbin(bs)],{type:'image/jpeg'});
+  }
+  if(e.kind==='png'){
+    const o=[new Uint8Array([137,80,78,71,13,10,26,10])],tx=(k,v)=>mk('iTXt',cat(enc.encode(k),new Uint8Array(5),enc.encode(v)));
+    e.ch.forEach((c,i)=>{
+      const x=e.fields.find(f=>f.ci===i);
+      if(x&&x.del&&!x.lock)return;
+      o.push(x&&x.ed&&x.v!==x.o?tx(x.tk,x.v):mk(c.t,c.d));
+      if(i===0)e.fields.filter(f=>f.nw&&!f.del&&f.k.trim()&&f.v!=='').forEach(f=>o.push(tx(f.k,f.v)));
+    });
+    return new Blob(o,{type:'image/png'});
+  }
+  if(e.kind==='pdf'){
+    const d=await PDFLib.PDFDocument.load(e.u,{ignoreEncryption:true,updateMetadata:false});
+    const setP=(n,v)=>{if(n==='CreationDate'||n==='ModificationDate'){const t=new Date(v);if(v&&!isNaN(t))d['set'+n](t)}else if(n==='Keywords')d.setKeywords(v?v.split(',').map(s=>s.trim()):[]);else d['set'+n](v)};
+    e.fields.filter(x=>x.n).forEach(x=>setP(x.n,x.del?'':x.v));
+    e.fields.filter(x=>x.nw&&!x.del&&x.k.trim()&&x.v!=='').forEach(x=>{const n=MP[nk(x.k)];if(n)setP(n,x.v);else d.getInfoDict().set(PDFLib.PDFName.of(x.k.trim()),PDFLib.PDFHexString.fromText(x.v))});
+    return new Blob([await d.save()],{type:'application/pdf'});
+  }
+  let x=e.xml;
+  e.fields.filter(f=>f.ox).concat(e.fields.filter(f=>f.nw&&!f.del&&f.v!==''&&MO[nk(f.k)]).map(f=>({t:MO[nk(f.k)],v:f.v}))).forEach(f=>{
+    const v=f.del?'':f.v,t=f.t,r=new RegExp('<'+t+'[^>]*>[\\s\\S]*?</'+t+'>');
+    const at=t.startsWith('dcterms')?' xsi:type="dcterms:W3CDTF"':'';
+    const n=v?'<'+t+at+'>'+esc(v)+'</'+t+'>':'';
+    if(r.test(x))x=x.replace(r,()=>n);else if(n)x=x.replace('</cp:coreProperties>',()=>n+'</cp:coreProperties>');
+  });
+  e.z.file('docProps/core.xml',x);
+  return e.z.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+
+async function out(e){
+  let n=e.name.trim()||e.f.name;
+  if(e.kind==='img')n=n.replace(/\.[^.]+$/,'')+'.png';
+  const emb=(e.recode||e.kind==='img')?()=>false:embeds;
+  const side=e.fields.filter(x=>x.nw&&!x.del&&x.k.trim()&&x.v!==''&&!emb(e.kind,x.k));
+  const blob=e.kind==='other'?e.f:await build(e);
+  if(e.kind!=='other'&&!side.length)return{name:n,data:blob};
+  if(!window.JSZip)return{name:n,data:blob};
+  const z=new JSZip();z.file(n,blob);
+  z.file(n+'.meta.json',JSON.stringify({arquivo:n,tipo:e.f.type||'desconhecido',tamanho:e.f.size,modificado:new Date(e.f.lastModified).toISOString(),metadados:Object.fromEntries(side.map(x=>[x.k,x.v]))},null,2));
+  return{name:n+'.zip',data:await z.generateAsync({type:'blob'})};
+}
+
+async function save(data,name){
+  try{
+    const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(d){await d.save({filename:name,data});log('exportado: '+name);return}
+  }catch(x){if(x&&x.code==='declined'){log('cancelado');return}}
+  const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);log('exportado: '+name);
+}
+
+function render(){
+  const li=$('#list');li.textContent='';
+  if(!L.length)li.append(E('p','mut','nenhum arquivo ainda_'));
+  L.forEach((e,i)=>{const b=E('button','it'+(i===cur?' on':''),(i+1)+'. '+e.name);b.append(E('small',null,' ['+KL[e.kind]+']'));b.onclick=()=>{cur=i;render()};li.append(b)});
+  $('#all').hidden=!L.length;
+  const p=$('#ed');p.textContent='';p.hidden=cur<0;if(cur<0)return;
+  const e=L[cur];
+  p.append(E('b',null,'> metadados encontrados'));
+  const nr=E('div','row');nr.append(E('span','ac','nome do arquivo'));
+  const ni=E('input');ni.type='text';ni.value=e.name;ni.oninput=()=>{e.name=ni.value};nr.append(ni,E('span'));p.append(nr);
+  const ctl=E('div','acts');
+  const a=E('button','btn o','marcar tudo para excluir'),b=E('button','btn o','desmarcar tudo');
+  a.onclick=()=>{e.fields.forEach(x=>{if(!x.ro&&!x.lock)x.del=true});render()};
+  b.onclick=()=>{e.fields.forEach(x=>x.del=false);render()};
+  ctl.append(a,b);p.append(ctl);
+  if(!e.fields.some(x=>!x.ro&&!x.lock&&!x.nw))p.append(E('p','mut','Nenhum metadado editável ou removível encontrado neste arquivo.'));
+  if(e.kind==='other')p.append(E('p','mut','Sem leitura embutida para este tipo. Campos novos vão para o .meta.json dentro do .zip.'));
+  if(e.kind==='img')p.append(E('p','mut','Ao exportar, todos os metadados são removidos (saída em PNG).'));
+  if(e.ai)p.append(E('p',e.ai.length?'bad':'mut',e.ai.length?'rastros de IA detectados: '+e.ai.join('; '):'nenhum rastro de IA encontrado nos metadados'));
+  let g='';
+  e.fields.forEach((f,i)=>{
+    if(f.g&&f.g!==g){g=f.g;p.append(E('div','grp','# '+g))}
+    const r=E('div','row'+(f.del?' del':''));
+    if(f.nw){const k=E('input');k.type='text';k.placeholder='campo (ex.: autor)';k.setAttribute('list','cat');k.value=f.k;k.oninput=()=>{f.k=k.value};r.append(k)}
+    else r.append(E('span','ac',f.k));
+    if(f.ed||f.nw){const v=E('input');v.type='text';v.value=f.v;v.placeholder='(vazio)';v.oninput=()=>{f.v=v.value};r.append(v)}
+    else r.append(E('span','mut vv',f.v));
+    if(f.nw){const x=E('button','btn x','×');x.onclick=()=>{e.fields.splice(i,1);render()};r.append(x)}
+    else if(f.ro||f.lock)r.append(E('span','mut',f.lock?'essencial':''));
+    else{const x=E('button','btn x',f.del?'desfazer':'excluir');x.onclick=()=>{f.del=!f.del;render()};r.append(x)}
+    p.append(r);
+  });
+  const nb=E('button','btn o','+ novo campo');nb.onclick=()=>{e.fields.push({g:'Novos campos',k:'',v:'',nw:1,ed:1});render()};p.append(nb);
+  const dt=E('details');dt.open=!!e.catOpen;dt.ontoggle=()=>{e.catOpen=dt.open};dt.append(E('summary','mut','catálogo de campos (toque num nome para adicionar)'));
+  for(const[c,l]of Object.entries(CAT)){dt.append(E('div','grp',c));const w=E('div','chips');l.split(' ').forEach(k=>{const b=E('button','chip',k);b.onclick=()=>{e.catOpen=true;const f=e.fields.find(x=>x.nw&&nk(x.k)===k);if(f)f.del=false;else e.fields.push({g:'Novos campos',k,v:'',nw:1,ed:1});render()};w.append(b)});dt.append(w)}
+  p.append(dt);
+  if(e.kind==='jpg'||e.kind==='png'){const c=E('label','ck');const i=E('input');i.type='checkbox';i.checked=e.recode;i.onchange=()=>{e.recode=i.checked};c.append(i,E('span',null,'re-codificar a imagem (limpa qualquer dado escondido; ignora as escolhas acima)'));p.append(c)}
+  const ac=E('div','acts');
+  const s=E('button','btn','$ exportar este');
+  s.onclick=async()=>{try{const o=await out(e);await save(o.data,o.name)}catch(x){log('erro: '+x.message)}};
+  const d=E('button','btn x','remover da lista');d.onclick=()=>{L.splice(cur,1);cur=Math.min(cur,L.length-1);render()};
+  ac.append(s,d);p.append(ac);
+}
+
+async function addAll(fs){
+  const first=L.length;
+  for(const f of fs)await add(f);
+  if(L.length>first)cur=first;
+  render();
+}
+$('#fi').onchange=e=>{addAll([...e.target.files]);e.target.value=''};
+const dz=$('#dz');
+['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>addAll([...e.dataTransfer.files]));
+$('#all').onclick=async()=>{
+  try{
+    const z=new JSZip(),seen=new Set();
+    for(const e of L){const o=await out(e);let n=o.name;if(seen.has(n))n=(seen.size+1)+'_'+n;seen.add(n);z.file(n,o.data)}
+    await save(await z.generateAsync({type:'blob'}),'metadados-editados.zip');
+  }catch(x){log('erro: '+x.message)}
+};
+log('pronto. aguardando arquivos...');
+</script>
+</body>
+</html>
